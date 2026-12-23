@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reto o Shot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14101c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reto o Shot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noche: #14101c;
+    --noche-2: #1e1830;
+    --papel: #f1e9d8;
+    --ambar: #e8a33d;
+    --ambar-2: #ffcf7a;
+    --magenta: #e63973;
+    --teal: #2bc4b8;
+    --violeta: #b073ff;
+    --linea: rgba(241,233,216,0.14);
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, #2c2245 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, #3a1530 0%, transparent 55%),
+      var(--noche);
+    color: var(--papel);
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  .stage {
+    width: 100%;
+    max-width: 560px;
+    min-height: 100vh;
+    padding: 28px 20px 48px;
+    position: relative;
+  }
+  h1, h2, h3, .display {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- Header ---------- */
+  header { text-align: center; margin-bottom: 22px; }
+  header .kicker {
+    font-size: 13px; color: var(--ambar-2); letter-spacing: 0.14em; margin-bottom: 4px;
+  }
+  header h1 {
+    font-size: 40px; line-height: 0.95; margin: 0;
+    background: linear-gradient(180deg, var(--ambar-2), var(--ambar) 60%, var(--magenta));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p.sub { color: rgba(241,233,216,0.6); font-size: 14.5px; margin: 6px 0 0; }
+
+  /* ---------- Generic panel ---------- */
+  .panel {
+    background: var(--noche-2);
+    border: 1px solid var(--linea);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .panel h3 { margin-top: 0; }
+  .panel .subtitulo {
+    font-weight: 400; font-size: 12px; color: rgba(241,233,216,0.45); font-family:'DM Sans',sans-serif;
+  }
+
+  /* ---------- Setup: inputs generales ---------- */
+  #setup select, #setup textarea, #setup input[type=text] {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--papel);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    width: 100%;
+  }
+  #setup select:focus, #setup textarea:focus, #setup input[type=text]:focus { border-color: var(--ambar); }
+  #setup textarea { resize: vertical; min-height: 54px; }
+
+  .field-row { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+  .field-row input { flex: 1; }
+
+  .btn {
+    border: none; border-radius: 12px; padding: 13px 18px;
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 15px;
+    cursor: pointer; transition: transform 0.12s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-ambar { background: var(--ambar); color: #201304; }
+  .btn-outline { background: transparent; border: 1px solid var(--linea); color: var(--papel); }
+  .btn-magenta { background: var(--magenta); color: #2a0713; }
+  .btn-teal { background: var(--teal); color: #04231f; }
+  .btn-block { width: 100%; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn-add-icon {
+    width: 48px; height: 48px; min-width: 48px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--ambar); color: #201304; border: none;
+    font-size: 24px; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 6px 16px rgba(232,163,61,0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn-add-icon:hover { box-shadow: 0 8px 20px rgba(232,163,61,0.5); }
+  .btn-add-icon:active { transform: scale(0.88); }
+
+  #playerList, #customList {
+    list-style: none; margin: 0 0 6px; padding: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #playerList li, #customList li {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(0,0,0,0.22); border-radius: 10px; padding: 10px 12px; font-size: 14.5px;
+  }
+  #customList li .info { display: flex; flex-direction: column; gap: 2px; }
+  #customList li .tag {
+    font-size: 11px; letter-spacing: 0.05em; color: var(--ambar-2);
+  }
+  .quita {
+    color: var(--magenta); background: none; border: none; font-size: 18px;
+    cursor: pointer; line-height: 1; padding: 2px 6px; flex-shrink: 0;
+  }
+  .hint { font-size: 13px; color: rgba(241,233,216,0.5); margin: 6px 0 0; text-align: center; }
+
+  .modo-row, .tipo-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .modo-chip, .tipo-chip {
+    flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px;
+    border: 1px solid var(--linea); font-size: 13px; cursor: pointer;
+    color: rgba(241,233,216,0.7); user-select: none;
+  }
+  .modo-chip.activo { border-color: var(--ambar); color: var(--ambar-2); background: rgba(232,163,61,0.1); }
+  .tipo-chip.activo { border-color: var(--violeta); color: #dcbfff; background: rgba(176,115,255,0.12); }
+
+  .custom-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .custom-form .fila-2 { display: flex; gap: 8px; }
+  .custom-form .fila-2 > * { flex: 1; }
+
+  /* ---------- Game screen ---------- */
+  #game { display: none; }
+  .turno-banner { text-align: center; margin-bottom: 18px; }
+  .turno-banner .quien { font-size: 13px; color: rgba(241,233,216,0.55); letter-spacing: 0.1em; }
+  .turno-banner .nombre { font-size: 30px; color: var(--ambar-2); }
+
+  .card-wrap {
+    perspective: 1400px; margin: 6px auto 22px; width: 100%; max-width: 320px; aspect-ratio: 5 / 7;
+  }
+  .card {
+    position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.2,.8,.3,1); cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .cara {
+    position: absolute; inset: 0; border-radius: 20px; backface-visibility: hidden;
+    display: flex; flex-direction: column; padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+  }
+  .cara-atras {
+    background:
+      repeating-linear-gradient(45deg, rgba(232,163,61,0.08) 0 10px, transparent 10px 20px),
+      linear-gradient(160deg, #2a2044, #17122a);
+    border: 1px solid rgba(232,163,61,0.35);
+    align-items: center; justify-content: center; text-align: center; gap: 10px;
+  }
+  .cara-atras .glifo { font-family: 'Anton', sans-serif; font-size: 46px; color: var(--ambar); letter-spacing: 0.05em; }
+  .cara-atras .toca { font-size: 12px; color: rgba(241,233,216,0.45); letter-spacing: 0.08em; }
+  .cara-frente { transform: rotateY(180deg); justify-content: space-between; }
+  .cara-frente.dif-facil { background: linear-gradient(165deg, #163832, #0e1f1c); border: 1px solid var(--teal); }
+  .cara-frente.dif-medio { background: linear-gradient(165deg, #3a2e13, #211a0b); border: 1px solid var(--ambar); }
+  .cara-frente.dif-dificil { background: linear-gradient(165deg, #3a1a2a, #221019); border: 1px solid var(--magenta); }
+  .cara-frente.dif-extremo { background: linear-gradient(165deg, #3d0f1a, #1c0509); border: 1px solid #ff4d6d; }
+  .cara-frente.dif-comodin { background: linear-gradient(165deg, #2a1a3d, #170f28); border: 1px solid var(--violeta); }
+
+  .cara-frente .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cara-frente .categoria { font-size: 12px; letter-spacing: 0.08em; color: rgba(241,233,216,0.6); }
+  .cara-frente .dif-tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 100px; background: rgba(0,0,0,0.28); white-space: nowrap; }
+  .dif-facil .dif-tag { color: var(--teal); }
+  .dif-medio .dif-tag { color: var(--ambar-2); }
+  .dif-dificil .dif-tag { color: var(--magenta); }
+  .dif-extremo .dif-tag { color: #ff4d6d; }
+  .dif-comodin .dif-tag { color: #dcbfff; }
+
+  .cara-frente .texto-reto {
+    font-size: 19px; line-height: 1.32; font-weight: 700; flex: 1;
+    display: flex; align-items: center; margin: 10px 0;
+  }
+  .cara-frente .shots-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: rgba(241,233,216,0.7); }
+  .cara-frente .shots-row b { font-family: 'Anton', sans-serif; font-size: 22px; color: var(--papel); }
+
+  .acciones { display: none; gap: 10px; margin-bottom: 10px; }
+  .acciones.visible { display: flex; }
+  .acciones .btn { flex: 1; }
+
+  .deck-info { text-align: center; font-size: 12.5px; color: rgba(241,233,216,0.45); margin: 0 0 20px; min-height: 16px; }
+
+  .marcador h3 { font-size: 14px; letter-spacing: 0.08em; color: rgba(241,233,216,0.55); margin: 0 0 10px; }
+  .marcador ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .marcador li { display: flex; justify-content: space-between; font-size: 14.5px; padding: 8px 4px; border-bottom: 1px solid var(--linea); }
+  .marcador li:last-child { border-bottom: none; }
+  .marcador .tomas { color: var(--magenta); font-weight: 700; }
+  .marcador .escudo { color: var(--teal); font-size: 12px; margin-left: 6px; }
+
+  .reiniciar-row { text-align: center; margin-top: 24px; }
+  .reiniciar-row button {
+    background: none; border: none; color: rgba(241,233,216,0.4);
+    font-size: 13px; text-decoration: underline; cursor: pointer;
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(6,4,12,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 80; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal-box {
+    background: var(--noche-2); border: 1px solid var(--linea); border-radius: 18px;
+    padding: 22px; max-width: 360px; width: 100%;
+  }
+  .modal-box h3 { margin-top: 0; }
+  .modal-box select {
+    background: rgba(0,0,0,0.25); border: 1px solid var(--linea); border-radius: 12px;
+    padding: 12px 14px; color: var(--papel); width: 100%; margin-bottom: 14px; font-size: 15px;
+  }
+
+  .sound-toggle{position:absolute;top:22px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);background:rgba(0,0,0,0.25);color:var(--papel);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tipo-row{flex-wrap:wrap}
+  .tipo-row .tipo-chip{flex:1 1 calc(50% - 8px)}
+  .timer-box{display:none;align-items:center;justify-content:center;gap:14px;margin:-6px 0 14px}
+  .timer-display{font-family:'Anton',sans-serif;font-size:40px;letter-spacing:0.04em;color:var(--ambar-2);min-width:110px;text-align:center}
+  .timer-box.corriendo .timer-display{color:var(--teal)}
+  .timer-box.termino .timer-display{color:var(--magenta);animation:pulso .5s ease-in-out infinite alternate}
+  @keyframes pulso{to{transform:scale(1.12)}}
+  .cara-frente.dif-regla{background:linear-gradient(165deg,#3a2410,#1f130a);border:1px solid #ff9a3d}
+  .dif-regla .dif-tag{color:#ffb56b}
+  #reglasPanel{display:none}
+  .regla-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:14px}
+  .regla-item:last-child{border-bottom:none}
+  .regla-item small{display:block;color:rgba(241,233,216,0.5);font-size:12px;margin-top:2px}
+  .btn-chico{padding:8px 12px;font-size:13px;flex-shrink:0}
+  #final{display:none}
+  .premios{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .premio{background:var(--noche-2);border:1px solid var(--linea);border-radius:16px;padding:16px 12px;text-align:center;animation:subir .5s ease both}
+  .premio .emoji{font-size:32px}
+  .premio .titulo{font-family:'Anton',sans-serif;font-size:18px;margin:4px 0 2px}
+  .premio .ganador{color:var(--ambar-2);font-weight:700;font-size:14.5px}
+  .premio .desc{color:rgba(241,233,216,0.5);font-size:12px;margin-top:4px}
+  @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .barra{height:6px;border-radius:3px;background:var(--magenta)}
+  .final-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  @media (prefers-reduced-motion:reduce){.premio,.timer-box.termino .timer-display{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <button class="sound-toggle" id="soundBtn" aria-label="Sonido y vibración">🔊</button>
+  <header>
+    <div class="kicker">TARDES DE CONVIVENCIA</div>
+    <h1 class="display">RETO O<br>SHOT</h1>
+    <p class="sub">Reta o toma. Tú decides qué tan valiente eres.</p>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup">
+
+    <div class="panel">
+      <h3>Jugadores</h3>
+      <div class="field-row">
+        <input type="text" id="nombreInput" placeholder="Nombre del jugador" maxlength="18">
+        <button class="btn-add-icon" id="agregarBtn" aria-label="Agregar jugador">+</button>
+      </div>
+      <ul id="playerList"></ul>
+      <p class="hint" id="hintJugadores">Agrega al menos 2 jugadores para empezar.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Intensidad de la noche</h3>
+      <div class="modo-row" id="modoRow">
+        <div class="modo-chip" data-modo="suave">Suave</div>
+        <div class="modo-chip activo" data-modo="normal">Normal</div>
+        <div class="modo-chip" data-modo="fuerte">Fuerte</div>
+      </div>
+
+      <h3>Tipos de carta</h3>
+      <div class="tipo-row" id="tipoRow">
+        <div class="tipo-chip activo" data-tipo="individual" style="pointer-events:none; opacity:0.55;">Individuales</div>
+        <div class="tipo-chip activo" data-tipo="grupal">Grupales</div>
+        <div class="tipo-chip activo" data-tipo="comodin">Comodines</div>
+        <div class="tipo-chip activo" data-tipo="regla">Reglas</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Cartas personalizadas <span class="subtitulo">(opcional)</span></h3>
+      <div class="custom-form">
+        <select id="customTipo">
+          <option value="individual">Individual</option>
+          <option value="grupal">Grupal</option>
+          <option value="comodin">Comodín</option>
+          <option value="regla">Regla</option>
+        </select>
+        <div class="fila-2" id="customFilaExtra">
+          <input type="text" id="customCategoria" placeholder="Categoría (ej. Físico)">
+          <select id="customDificultad">
+            <option value="facil">Fácil</option>
+            <option value="medio" selected>Medio</option>
+            <option value="dificil">Difícil</option>
+            <option value="extremo">Extremo</option>
+          </select>
+        </div>
+        <div class="fila-2" id="customFilaTiempo">
+          <input type="text" inputmode="numeric" id="customSeg" placeholder="Tiempo en seg (opcional)">
+          <select id="customRondas"><option value="1">1 ronda</option><option value="2" selected>2 rondas</option><option value="3">3 rondas</option></select>
+        </div>
+        <textarea id="customTexto" placeholder="Escribe el reto o comodín que quieras agregar..." rows="2"></textarea>
+        <button class="btn btn-outline btn-block" id="customAddBtn">Agregar carta personalizada</button>
+      </div>
+      <ul id="customList"></ul>
+    </div>
+
+    <button class="btn btn-magenta btn-block" id="empezarBtn" disabled>Repartir cartas</button>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game">
+    <div class="turno-banner">
+      <div class="quien">TURNO DE</div>
+      <div class="nombre" id="turnoNombre">—</div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card" id="card">
+        <div class="cara cara-atras">
+          <div class="glifo">🥃</div>
+          <div class="toca">TOCA PARA VOLTEAR</div>
+        </div>
+        <div class="cara cara-frente" id="caraFrente">
+          <div class="top-row">
+            <span class="categoria" id="cardCategoria">—</span>
+            <span class="dif-tag" id="cardDificultad">—</span>
+          </div>
+          <div class="texto-reto" id="cardTexto">—</div>
+          <div class="shots-row"><span>Si no cumple:</span> <b id="cardShots">0</b> shot(s)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-box" id="timerBox"><div class="timer-display" id="timerDisplay">00:30</div><button class="btn btn-outline" id="timerBtn">Iniciar cronómetro</button></div>
+    <div class="acciones" id="acciones"></div>
+    <div class="deck-info" id="deckInfo"></div>
+    <div class="panel marcador" id="reglasPanel"><h3>Reglas activas</h3><div id="reglasList"></div></div>
+
+    <div class="panel marcador">
+      <h3>Marcador de shots</h3>
+      <ul id="marcadorList"></ul>
+    </div>
+
+    <div class="reiniciar-row">
+      <button id="reiniciarBtn">Terminar partida y ver premios</button>
+    </div>
+  </section>
+
+  <section id="final">
+    <header style="margin-bottom:18px;">
+      <div class="kicker">FIN DE LA PARTIDA</div>
+      <h1 class="display" style="font-size:34px;">PREMIOS DE LA NOCHE</h1>
+      <p class="sub" id="finalResumen"></p>
+    </header>
+    <div class="premios" id="premiosGrid"></div>
+    <div class="panel marcador"><h3>Tabla de shots</h3><ul id="tablaFinal"></ul></div>
+    <div class="final-actions">
+      <button class="btn btn-magenta btn-block" id="revanchaBtn">Revancha con los mismos</button>
+      <button class="btn btn-outline btn-block" id="nuevaBtn">Nueva partida</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+(function(){
+  // ---------- Datos: retos individuales ----------
+  const RETOS = [
+    { tipo:"individual", cat:"Físico", dif:"facil", txt:"Haz 10 sentadillas sin quejarte." },
+    { tipo:"individual", cat:"Físico", dif:"facil", txt:"Camina como pingüino hasta la cocina y regresa." },
+    { tipo:"individual", cat:"Físico", dif:"facil", txt:"Haz 10 saltos de tijera sin detenerte." },
+    { tipo:"individual", cat:"Físico", dif:"medio", txt:"Haz 15 lagartijas frente a todos." },
+    { tipo:"individual", cat:"Físico", dif:"medio", txt:"Baila una canción completa sin parar, elegida por el grupo." },
+    { tipo:"individual", cat:"Físico", dif:"medio", txt:"Sostente en una pierna 30 segundos mientras cuentan en voz alta." },
+    { tipo:"individual", cat:"Físico", dif:"dificil", txt:"Haz una plancha (plank) mientras cuentan hasta 60." },
+    { tipo:"individual", cat:"Físico", dif:"dificil", txt:"Sostén un vaso lleno en la cabeza y camina 5 pasos sin sujetarlo." },
+    { tipo:"individual", cat:"Físico", dif:"extremo", txt:"Da 10 vueltas girando sobre tu propio eje y luego camina en línea recta." },
+    { tipo:"individual", cat:"Físico", dif:"extremo", txt:"Haz una carretilla (con ayuda de alguien) hasta la puerta más cercana y regresa." },
+    { tipo:"individual", cat:"Verdad", dif:"facil", txt:"Di el nombre de tu primer amor." },
+    { tipo:"individual", cat:"Verdad", dif:"facil", txt:"Di cuál es tu platillo favorito de la comida de tu tierra." },
+    { tipo:"individual", cat:"Verdad", dif:"medio", txt:"Cuenta la mentira más grande que le has dicho a alguien del grupo." },
+    { tipo:"individual", cat:"Verdad", dif:"medio", txt:"Di qué es lo que más te choca de la persona a tu derecha, con cariño." },
+    { tipo:"individual", cat:"Verdad", dif:"medio", txt:"Cuenta la vez más incómoda que has vivido en una fiesta." },
+    { tipo:"individual", cat:"Verdad", dif:"dificil", txt:"Muestra la última foto que tomaste en tu celular." },
+    { tipo:"individual", cat:"Verdad", dif:"dificil", txt:"Lee en voz alta el último mensaje que enviaste por WhatsApp." },
+    { tipo:"individual", cat:"Verdad", dif:"extremo", txt:"Cuenta tu peor cruda (resaca) con lujo de detalle." },
+    { tipo:"individual", cat:"Verdad", dif:"extremo", txt:"Muestra tus últimas 3 búsquedas en el navegador del celular." },
+    { tipo:"individual", cat:"Social", dif:"facil", txt:"Dale un cumplido sincero a cada persona del grupo." },
+    { tipo:"individual", cat:"Social", dif:"facil", txt:"Cambia de lugar con la persona frente a ti y no te quejes por el resto de la ronda." },
+    { tipo:"individual", cat:"Social", dif:"facil", txt:"Dale las gracias a alguien del grupo por algo específico que haya hecho por ti." },
+    { tipo:"individual", cat:"Social", dif:"medio", txt:"Llama a alguien que no ves hace tiempo y salúdalo en altavoz." },
+    { tipo:"individual", cat:"Social", dif:"medio", txt:"Deja que el grupo te haga un peinado nuevo con lo que tengan a la mano." },
+    { tipo:"individual", cat:"Social", dif:"medio", txt:"Deja que el grupo elija tu foto de perfil por el resto de la noche." },
+    { tipo:"individual", cat:"Social", dif:"dificil", txt:"Manda un audio cantando 'Las Mañanitas' a un contacto al azar." },
+    { tipo:"individual", cat:"Social", dif:"dificil", txt:"Deja que alguien te revise el rollo de fotos y elija una para mostrar al grupo." },
+    { tipo:"individual", cat:"Social", dif:"extremo", txt:"Publica en tu estado una foto que elija el grupo, sin verla antes." },
+    { tipo:"individual", cat:"Actuación", dif:"facil", txt:"Imita a un animal a elección del grupo por 20 segundos." },
+    { tipo:"individual", cat:"Actuación", dif:"facil", txt:"Haz como perro pidiendo comida por 15 segundos." },
+    { tipo:"individual", cat:"Actuación", dif:"medio", txt:"Actúa como si fueras comentarista de fútbol narrando lo que pasa en la mesa." },
+    { tipo:"individual", cat:"Actuación", dif:"medio", txt:"Habla con acento norteño el resto de la ronda." },
+    { tipo:"individual", cat:"Actuación", dif:"medio", txt:"Actúa como si fueras un vendedor tratando de venderle algo random al grupo." },
+    { tipo:"individual", cat:"Actuación", dif:"dificil", txt:"Haz una escena de telenovela con la persona que elija el grupo." },
+    { tipo:"individual", cat:"Actuación", dif:"dificil", txt:"Canta el coro de un corrido a capela." },
+    { tipo:"individual", cat:"Actuación", dif:"dificil", txt:"Imita a alguien del grupo (sin decir quién) y que adivinen quién es." },
+    { tipo:"individual", cat:"Actuación", dif:"extremo", txt:"Recrea tu 'entrada triunfal' como si fueras luchador, con música incluida." },
+    { tipo:"individual", cat:"Mental", dif:"facil", txt:"Cuenta del 1 al 20 sin decir ningún número que tenga un 3." },
+    { tipo:"individual", cat:"Mental", dif:"facil", txt:"Nombra 5 estados de México sin repetir en 10 segundos." },
+    { tipo:"individual", cat:"Mental", dif:"facil", txt:"Nombra 5 películas mexicanas sin repetir en 10 segundos." },
+    { tipo:"individual", cat:"Mental", dif:"medio", txt:"Nombra 10 marcas de cerveza sin repetir en 15 segundos." },
+    { tipo:"individual", cat:"Mental", dif:"medio", txt:"Di el abecedario completo al revés." },
+    { tipo:"individual", cat:"Mental", dif:"medio", txt:"Cuenta hacia atrás desde 50 de 3 en 3." },
+    { tipo:"individual", cat:"Mental", dif:"dificil", txt:"Repite un trabalenguas 3 veces seguidas sin equivocarte." },
+    { tipo:"individual", cat:"Mental", dif:"dificil", txt:"Suma en tu cabeza: 47 + 38 + 19, en menos de 10 segundos." },
+    { tipo:"individual", cat:"Mental", dif:"dificil", txt:"Deletrea 'otorrinolaringólogo' sin equivocarte." },
+    { tipo:"individual", cat:"Mental", dif:"dificil", txt:"Di 10 palabras que rimen con 'shot' en 20 segundos." },
+    { tipo:"individual", cat:"Mental", dif:"extremo", txt:"Recita de memoria los últimos 5 mensajes del chat del grupo." },
+    { tipo:"individual", cat:"Físico", dif:"medio", txt:"Aguanta la risa por 30 segundos mientras el grupo intenta hacerte reír." },
+    { tipo:"individual", cat:"Social", dif:"dificil", txt:"Deja que alguien del grupo escriba un mensaje desde tu celular a quien ellos elijan." },
+    { tipo:"individual", cat:"Verdad", dif:"extremo", txt:"Di el secreto más vergonzoso que puedas contar hoy." },
+    { tipo:"individual", cat:"Actuación", dif:"extremo", txt:"Haz un 'discurso de agradecimiento' como si hubieras ganado un premio, llorando incluido." },
+    { tipo:"individual", cat:"Verdad", dif:"facil", txt:"¿Cuál es tu equipo favorito y por qué? Defiéndelo con pasión." },
+    { tipo:"individual", cat:"Actuación", dif:"facil", txt:"Haz como que le explicas fútbol a alguien que nunca lo ha visto." },
+    { tipo:"individual", cat:"Social", dif:"facil", txt:"Elige a alguien para que tome contigo 'a la de tres'." }
+  ];
+
+  // ---------- Datos: retos grupales ----------
+  const GRUPALES = [
+    { tipo:"grupal", cat:"Brindis", dif:"facil", txt:"Todos deben chocar sus vasos y decir un motivo real para brindar hoy." },
+    { tipo:"grupal", cat:"Físico grupal", dif:"facil", txt:"Todos deben pararse y sentarse 5 veces sin usar las manos." },
+    { tipo:"grupal", cat:"Verdad grupal", dif:"facil", txt:"Cada quien dice en voz alta el apodo más vergonzoso que le han puesto." },
+    { tipo:"grupal", cat:"Memoria", dif:"medio", txt:"Todos arman en orden una frase agregando una palabra cada quien, sin equivocarse." },
+    { tipo:"grupal", cat:"Baile", dif:"medio", txt:"Todo el grupo baila la misma canción sin reírse; el primero que se ría, pierde por todos." },
+    { tipo:"grupal", cat:"Canto", dif:"medio", txt:"Todo el grupo canta el coro de la misma canción, elegida por quien sacó la carta." },
+    { tipo:"grupal", cat:"Reto exprés", dif:"medio", txt:"Todos intercambian un objeto que traigan encima con la persona de al lado." },
+    { tipo:"grupal", cat:"Competencia", dif:"dificil", txt:"Todos juegan 'piedra, papel o tijera' al mismo tiempo hasta que quede un ganador." },
+    { tipo:"grupal", cat:"Confesión", dif:"dificil", txt:"Cada quien comparte el gasto más tonto que ha hecho en el último mes." },
+    { tipo:"grupal", cat:"Memoria grupal", dif:"extremo", txt:"Todos deben decir el nombre completo de la persona a su izquierda." }
+  ];
+
+  // ---------- Datos: comodines ----------
+  const COMODINES = [
+    { tipo:"comodin", cat:"Comodín", txt:"Mala suerte total: tomas 2 shots ahora mismo, no hay reto que valga.", effect:{kind:"self", shots:2} },
+    { tipo:"comodin", cat:"Comodín", txt:"El karma te alcanza: el siguiente jugador toma 1 shot antes de sacar su carta.", effect:{kind:"siguiente", shots:1} },
+    { tipo:"comodin", cat:"Comodín", txt:"Ronda general: todos brindan y toman 1 shot.", effect:{kind:"todos", shots:1} },
+    { tipo:"comodin", cat:"Comodín", txt:"Todos menos tú toman 1 shot. Disfruta el momento.", effect:{kind:"todosMenosTu", shots:1} },
+    { tipo:"comodin", cat:"Comodín", txt:"Elige a la víctima: alguien del grupo toma 2 shots por decisión tuya.", effect:{kind:"eliges", shots:2} },
+    { tipo:"comodin", cat:"Comodín", txt:"Escudo: la próxima vez que falles un reto, no tomas nada.", effect:{kind:"inmunidad"} },
+    { tipo:"comodin", cat:"Comodín", txt:"Cambio de turno: se salta el que sigue después de ti, no saca carta esta ronda.", effect:{kind:"saltar"} },
+    { tipo:"comodin", cat:"Comodín", txt:"Intercambio de destino: cambia de asiento con quien tú quieras, sin tomar nada.", effect:{kind:"none"} },
+    { tipo:"comodin", cat:"Comodín", txt:"Doble o nada: acuerden entre el grupo quién toma 1 shot extra, por pura mala suerte.", effect:{kind:"none"} },
+    { tipo:"comodin", cat:"Comodín", txt:"Indulto grupal: nadie toma esta ronda, hagan un brindis simbólico.", effect:{kind:"none"} }
+  ];
+
+  const DIF_INFO = {
+    facil:   { label: "FÁCIL",   shotsBase: 1 },
+    medio:   { label: "MEDIO",   shotsBase: 2 },
+    dificil: { label: "DIFÍCIL", shotsBase: 3 },
+    extremo: { label: "EXTREMO", shotsBase: 4 }
+  };
+  const MODO_MULT = { suave: 0.5, normal: 1, fuerte: 1.5 };
+  const EFECTOS_CON_SHOTS = ["self","siguiente","todos","todosMenosTu","eliges"];
+
+  const REGLAS = [
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Nadie puede decir nombres propios. Quien lo haga, toma." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Prohibido decir 'no'. Quien lo diga, toma." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Todos brindan antes de tomar. Quien tome sin brindar, toma otro." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Hay que hablarse de usted. Quien tutee, toma." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Prohibido señalar con el dedo." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Para hablar hay que levantar la mano primero." },
+    { tipo:"regla", cat:"Regla", rondas:3, txt:"Prohibido tocar el celular. Quien lo agarre, toma." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Toda frase termina con 'compadre'. Al que se le olvide, toma." },
+    { tipo:"regla", cat:"Regla", rondas:1, txt:"Prohibido reírse. El que se ría, toma." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Solo se puede tomar con la mano contraria a la que usas normalmente." },
+    { tipo:"regla", cat:"Regla", rondas:2, txt:"Quien diga la palabra 'shot' toma uno." },
+    { tipo:"regla", cat:"Regla", rondas:1, txt:"Todos hablan susurrando. Quien levante la voz, toma." }
+  ];
+
+  const TIEMPOS = [
+    ['plancha (plank)',60], ['Sostente en una pierna',30], ['Aguanta la risa',30],
+    ['Nombra 5 estados',10], ['Nombra 5 películas',10], ['Nombra 10 marcas',15],
+    ['Suma en tu cabeza',10], ['palabras que rimen',20], ['Imita a un animal',20],
+    ['Haz como perro',15], ['baila la misma canción',60]
+  ];
+  RETOS.concat(GRUPALES).forEach(c => { const t = TIEMPOS.find(x => c.txt.includes(x[0])); if(t) c.seg = t[1]; });
+
+  // ---------- Sonido y vibración ----------
+  let sonidoOn = true;
+  try { if(localStorage.getItem('retoshot_sonido') === '0') sonidoOn = false; } catch(e){}
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!sonidoOn) return null;
+    try {
+      if(!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; audioCtx = new AC(); }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch(e){ return null; }
+  }
+  function tono(freq, dur, tipo, vol, delay, slideTo){
+    const ctx = ensureAudio(); if(!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = tipo || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  }
+  function vibrar(patron){ if(!sonidoOn) return; try { if(navigator.vibrate) navigator.vibrate(patron); } catch(e){} }
+  const sfx = {
+    voltear(){ tono(300,0.14,'triangle',0.15,0,640); vibrar(30); },
+    grupal(){ tono(440,0.12,'triangle',0.16); tono(587,0.18,'triangle',0.16,0.1); vibrar([40,30,40]); },
+    comodin(){ [523,659,784,1046].forEach((f,i) => tono(f,0.14,'triangle',0.16,i*0.08)); vibrar([40,40,40,40,80]); },
+    regla(){ tono(160,0.7,'sine',0.28,0,80); tono(320,0.5,'triangle',0.1,0.02); vibrar([90,50,90]); },
+    ok(){ tono(659,0.1,'sine',0.16); tono(880,0.16,'sine',0.16,0.09); vibrar(25); },
+    shot(){ tono(420,0.4,'sawtooth',0.12,0,140); vibrar([120,60,120]); },
+    tick(){ tono(880,0.06,'square',0.07); vibrar(15); },
+    tiempo(){ [0,0.22,0.44].forEach(d => tono(988,0.16,'square',0.1,d)); vibrar([200,100,200,100,400]); },
+    fanfare(){ [523,659,784,1046,1318].forEach((f,i) => tono(f,0.22,'triangle',0.16,i*0.13)); vibrar([100,50,100,50,300]); }
+  };
+  function sfxCarta(tipo){
+    if(tipo === 'comodin') sfx.comodin();
+    else if(tipo === 'regla') sfx.regla();
+    else if(tipo === 'grupal') sfx.grupal();
+    else sfx.voltear();
+  }
+
+  // ---------- Temporizador ----------
+  function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+  function detenerTimer(){ if(timerInt){ clearInterval(timerInt); timerInt = null; } }
+  function configurarTimer(seg){
+    detenerTimer();
+    timerBox.classList.remove('corriendo','termino');
+    if(!seg){ timerBox.style.display = 'none'; return; }
+    timerBox.style.display = 'flex';
+    timerDisplay.textContent = fmt(seg);
+    timerBtn.textContent = 'Iniciar cronómetro';
+  }
+  function iniciarTimer(){
+    timerRestante = cartaActual.seg;
+    timerBox.classList.remove('termino');
+    timerBox.classList.add('corriendo');
+    timerBtn.textContent = 'Detener';
+    timerDisplay.textContent = fmt(timerRestante);
+    timerInt = setInterval(() => {
+      timerRestante--;
+      timerDisplay.textContent = fmt(Math.max(0, timerRestante));
+      if(timerRestante > 0 && timerRestante <= 3) sfx.tick();
+      if(timerRestante <= 0){
+        detenerTimer();
+        timerBox.classList.remove('corriendo');
+        timerBox.classList.add('termino');
+        timerDisplay.textContent = '¡TIEMPO!';
+        timerBtn.textContent = 'Reiniciar';
+        sfx.tiempo();
+      }
+    }, 1000);
+  }
+
+  // ---------- Reglas activas ----------
+  function renderReglas(){
+    reglasPanel.style.display = reglasActivas.length ? 'block' : 'none';
+    reglasList.innerHTML = '';
+    reglasActivas.forEach((r, i) => {
+      const rondas = Math.ceil(r.turnos / Math.max(1, jugadores.length));
+      const row = document.createElement('div');
+      row.className = 'regla-item';
+      row.innerHTML = `<div>${escapeHtml(r.txt)}<small>Quedan ${rondas} ronda(s) · si la rompen: ${r.shots} shot(s)</small></div>`;
+      const b = document.createElement('button');
+      b.className = 'btn btn-outline btn-chico';
+      b.textContent = 'La rompió';
+      b.onclick = () => abrirModalRegla(i);
+      row.appendChild(b);
+      reglasList.appendChild(row);
+    });
+  }
+  function abrirModalRegla(i){
+    const r = reglasActivas[i]; if(!r) return;
+    const opciones = jugadores.map((j, k) => `<option value="${k}">${escapeHtml(j.nombre)}</option>`).join('');
+    showModal(`<h3>¿Quién rompió la regla?</h3><select id="modalSelect">${opciones}</select><button class="btn btn-magenta btn-block" id="modalAplicar">Toma ${r.shots} shot(s)</button>`);
+    document.getElementById('modalAplicar').onclick = () => {
+      const j = jugadores[parseInt(document.getElementById('modalSelect').value, 10)];
+      j.shots += r.shots; j.reglasRotas++;
+      hideModal(); sfx.shot(); renderMarcador();
+    };
+  }
+  function avanzarReglas(){
+    const terminadas = [];
+    reglasActivas.forEach(r => r.turnos--);
+    reglasActivas = reglasActivas.filter(r => { if(r.turnos <= 0){ terminadas.push(r.txt); return false; } return true; });
+    renderReglas();
+    if(terminadas.length) mostrarMensajeTemporal('📜 Terminó la regla: ' + terminadas[0]);
+  }
+
+  // ---------- Pantalla final ----------
+  function resetStats(j){ j.shots = 0; j.inmune = false; j.cumplidos = 0; j.fallados = 0; j.escudos = 0; j.reglasRotas = 0; }
+  function mostrarFinal(){
+    detenerTimer(); hideModal();
+    gameSection.style.display = 'none';
+    finalSection.style.display = 'block';
+    const total = jugadores.reduce((a, j) => a + j.shots, 0);
+    finalResumen.textContent = `${cartasJugadas} carta(s) jugadas · ${total} shot(s) en total`;
+    const defs = [
+      { emoji:'🏆', titulo:'El valiente', desc:'Más retos cumplidos', campo:'cumplidos', modo:'max' },
+      { emoji:'🥃', titulo:'El sacrificado', desc:'Más shots tomados', campo:'shots', modo:'max' },
+      { emoji:'🐔', titulo:'El rajón', desc:'Más retos fallados', campo:'fallados', modo:'max' },
+      { emoji:'🛡️', titulo:'El escudo humano', desc:'Más escudos usados', campo:'escudos', modo:'max' },
+      { emoji:'📜', titulo:'El infractor', desc:'Más reglas rotas', campo:'reglasRotas', modo:'max' },
+      { emoji:'😇', titulo:'El intocable', desc:'Menos shots tomados', campo:'shots', modo:'min' }
+    ];
+    premiosGrid.innerHTML = '';
+    let n = 0;
+    defs.forEach(d => {
+      const vals = jugadores.map(j => j[d.campo]);
+      const max = Math.max(...vals), min = Math.min(...vals);
+      if(d.modo === 'max' && max <= 0) return;
+      if(d.modo === 'min' && max === min) return;
+      const objetivo = d.modo === 'max' ? max : min;
+      const nombres = jugadores.filter(j => j[d.campo] === objetivo).map(j => escapeHtml(j.nombre));
+      const el = document.createElement('div');
+      el.className = 'premio';
+      el.style.animationDelay = (n++ * 0.12) + 's';
+      el.innerHTML = `<div class="emoji">${d.emoji}</div><div class="titulo">${d.titulo}</div><div class="ganador">${nombres.join(' y ')}</div><div class="desc">${d.desc} (${objetivo})</div>`;
+      premiosGrid.appendChild(el);
+    });
+    if(!n) premiosGrid.innerHTML = '<p class="hint" style="grid-column:1/-1">Nadie hizo lo suficiente para ganar premio. ¡Otra ronda!</p>';
+    const orden = jugadores.slice().sort((a, b) => b.shots - a.shots);
+    const top = Math.max(1, orden[0].shots);
+    tablaFinal.innerHTML = '';
+    orden.forEach(j => {
+      const li = document.createElement('li');
+      li.style.flexDirection = 'column'; li.style.gap = '5px';
+      li.innerHTML = `<div style="display:flex;justify-content:space-between"><span>${escapeHtml(j.nombre)}</span><span class="tomas">${j.shots} 🥃</span></div><div class="barra" style="width:${Math.round(j.shots / top * 100)}%"></div>`;
+      tablaFinal.appendChild(li);
+    });
+    sfx.fanfare();
+  }
+  function revancha(){
+    jugadores.forEach(resetStats);
+    reglasActivas = []; cartaActual = null;
+    finalSection.style.display = 'none';
+    setupSection.style.display = 'block';
+  }
+
+  // ---------- Estado ----------
+  let jugadores = [];      // { nombre, shots, inmune }
+  let turnoIdx = 0;
+  let modo = "normal";
+  let incluirGrupales = true;
+  let incluirComodines = true;
+  let customCards = [];
+  let cartasActivas = [];
+  let mazo = [];
+  let cartaActual = null;
+  let incluirReglas = true, reglasActivas = [], cartasJugadas = 0, mensajeCola = null;
+  let timerInt = null, timerRestante = 0;
+
+  // ---------- Elementos ----------
+  const nombreInput = document.getElementById('nombreInput');
+  const agregarBtn = document.getElementById('agregarBtn');
+  const playerListEl = document.getElementById('playerList');
+  const hintJugadores = document.getElementById('hintJugadores');
+  const empezarBtn = document.getElementById('empezarBtn');
+  const modoRow = document.getElementById('modoRow');
+  const tipoRow = document.getElementById('tipoRow');
+
+  const customTipo = document.getElementById('customTipo');
+  const customFilaExtra = document.getElementById('customFilaExtra');
+  const customCategoria = document.getElementById('customCategoria');
+  const customDificultad = document.getElementById('customDificultad');
+  const customTexto = document.getElementById('customTexto');
+  const customAddBtn = document.getElementById('customAddBtn');
+  const customListEl = document.getElementById('customList');
+  const customSeg = document.getElementById('customSeg');
+  const customRondas = document.getElementById('customRondas');
+  const customFilaTiempo = document.getElementById('customFilaTiempo');
+
+  const setupSection = document.getElementById('setup');
+  const gameSection = document.getElementById('game');
+  const turnoNombreEl = document.getElementById('turnoNombre');
+  const cardEl = document.getElementById('card');
+  const caraFrenteEl = document.getElementById('caraFrente');
+  const cardCategoria = document.getElementById('cardCategoria');
+  const cardDificultad = document.getElementById('cardDificultad');
+  const cardTexto = document.getElementById('cardTexto');
+  const cardShots = document.getElementById('cardShots');
+  const shotsRowEl = cardShots.parentElement;
+  const acciones = document.getElementById('acciones');
+  const deckInfo = document.getElementById('deckInfo');
+  const marcadorList = document.getElementById('marcadorList');
+  const reiniciarBtn = document.getElementById('reiniciarBtn');
+  const overlay = document.getElementById('overlay');
+  const modalBox = document.getElementById('modalBox');
+  const soundBtn = document.getElementById('soundBtn');
+  const timerBox = document.getElementById('timerBox');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerBtn = document.getElementById('timerBtn');
+  const reglasPanel = document.getElementById('reglasPanel');
+  const reglasList = document.getElementById('reglasList');
+  const finalSection = document.getElementById('final');
+  const finalResumen = document.getElementById('finalResumen');
+  const premiosGrid = document.getElementById('premiosGrid');
+  const tablaFinal = document.getElementById('tablaFinal');
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ---------- Modal genérico ----------
+  function showModal(html){
+    modalBox.innerHTML = html;
+    overlay.classList.add('open');
+  }
+  function hideModal(){
+    overlay.classList.remove('open');
+    modalBox.innerHTML = '';
+  }
+
+  // ---------- Setup: jugadores ----------
+  function renderPlayerList(){
+    playerListEl.innerHTML = '';
+    jugadores.forEach((j, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${escapeHtml(j.nombre)}</span>`;
+      const quita = document.createElement('button');
+      quita.className = 'quita';
+      quita.textContent = '✕';
+      quita.onclick = () => { jugadores.splice(i,1); renderPlayerList(); };
+      li.appendChild(quita);
+      playerListEl.appendChild(li);
+    });
+    hintJugadores.style.display = jugadores.length >= 2 ? 'none' : 'block';
+    empezarBtn.disabled = jugadores.length < 2;
+  }
+
+  function agregarJugador(){
+    const nombre = nombreInput.value.trim();
+    if(!nombre) return;
+    if(jugadores.some(j => j.nombre.toLowerCase() === nombre.toLowerCase())){
+      nombreInput.value = '';
+      return;
+    }
+    jugadores.push({ nombre, shots: 0, inmune: false });
+    nombreInput.value = '';
+    renderPlayerList();
+    nombreInput.focus();
+  }
+
+  agregarBtn.addEventListener('click', agregarJugador);
+  nombreInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); agregarJugador(); }
+  });
+
+  modoRow.addEventListener('click', (e) => {
+    const chip = e.target.closest('.modo-chip');
+    if(!chip) return;
+    modo = chip.dataset.modo;
+    [...modoRow.children].forEach(c => c.classList.toggle('activo', c === chip));
+  });
+
+  tipoRow.addEventListener('click', (e) => {
+    const chip = e.target.closest('.tipo-chip');
+    if(!chip || chip.dataset.tipo === 'individual') return;
+    chip.classList.toggle('activo');
+    const activo = chip.classList.contains('activo');
+    if(chip.dataset.tipo === 'grupal') incluirGrupales = activo;
+    if(chip.dataset.tipo === 'comodin') incluirComodines = activo;
+    if(chip.dataset.tipo === 'regla') incluirReglas = activo;
+  });
+
+  // ---------- Setup: cartas personalizadas ----------
+  function actualizarFormCustom(){
+    const t = customTipo.value;
+    customFilaExtra.style.display = (t === 'individual' || t === 'grupal') ? 'flex' : 'none';
+    customFilaTiempo.style.display = (t === 'comodin') ? 'none' : 'flex';
+    customSeg.style.display = (t === 'regla') ? 'none' : 'block';
+    customRondas.style.display = (t === 'regla') ? 'block' : 'none';
+  }
+  customTipo.addEventListener('change', actualizarFormCustom);
+  actualizarFormCustom();
+
+  function renderCustomList(){
+    customListEl.innerHTML = '';
+    customCards.forEach((c, i) => {
+      const li = document.createElement('li');
+      const etiqueta = c.tipo === 'comodin' ? 'COMODÍN' : c.tipo === 'regla' ? `REGLA · ${c.rondas} RONDA(S)` : `${(c.cat||'General').toUpperCase()} · ${DIF_INFO[c.dif].label}${c.seg ? ' · ' + c.seg + 's' : ''}`;
+      li.innerHTML = `<div class="info"><span class="tag">${etiqueta}</span><span>${escapeHtml(c.txt)}</span></div>`;
+      const quita = document.createElement('button');
+      quita.className = 'quita';
+      quita.textContent = '✕';
+      quita.onclick = () => { customCards.splice(i,1); renderCustomList(); };
+      li.appendChild(quita);
+      customListEl.appendChild(li);
+    });
+  }
+
+  customAddBtn.addEventListener('click', () => {
+    const texto = customTexto.value.trim();
+    if(!texto) return;
+    const tipo = customTipo.value;
+    let carta;
+    if(tipo === 'comodin'){
+      carta = { tipo:'comodin', cat:'Comodín', txt: texto, effect:{ kind:'none' } };
+    } else if(tipo === 'regla'){
+      carta = { tipo:'regla', cat:'Regla', txt: texto, rondas: parseInt(customRondas.value, 10) };
+    } else {
+      const cat = customCategoria.value.trim() || 'General';
+      carta = { tipo, cat, dif: customDificultad.value, txt: texto };
+      const sg = parseInt(customSeg.value, 10);
+      if(sg > 0) carta.seg = Math.min(sg, 600);
+    }
+    customCards.push(carta);
+    customTexto.value = '';
+    customCategoria.value = '';
+    customSeg.value = '';
+    renderCustomList();
+  });
+
+  // ---------- Construcción del mazo ----------
+  function construirPool(){
+    const todas = RETOS.concat(GRUPALES, COMODINES, REGLAS, customCards);
+    return todas.filter(c => {
+      if(c.tipo === 'grupal') return incluirGrupales;
+      if(c.tipo === 'comodin') return incluirComodines;
+      if(c.tipo === 'regla') return incluirReglas;
+      return true;
+    });
+  }
+
+  function barajarMazo(){
+    mazo = cartasActivas.map((_, i) => i);
+    for(let i = mazo.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [mazo[i], mazo[j]] = [mazo[j], mazo[i]];
+    }
+  }
+
+  // ---------- Iniciar partida ----------
+  empezarBtn.addEventListener('click', () => {
+    if(jugadores.length < 2) return;
+    jugadores.forEach(resetStats);
+    reglasActivas = []; cartasJugadas = 0; renderReglas();
+    turnoIdx = 0;
+    cartasActivas = construirPool();
+    barajarMazo();
+    setupSection.style.display = 'none';
+    gameSection.style.display = 'block';
+    renderMarcador();
+    prepararTurno();
+  });
+
+  function prepararTurno(){
+    turnoNombreEl.textContent = jugadores[turnoIdx].nombre;
+    cardEl.classList.remove('flipped');
+    acciones.classList.remove('visible');
+    acciones.innerHTML = '';
+    cardEl.style.pointerEvents = 'auto';
+    cartaActual = null;
+    configurarTimer(0);
+    actualizarDeckInfo();
+    if(mensajeCola){ deckInfo.textContent = mensajeCola; mensajeCola = null; setTimeout(actualizarDeckInfo, 2600); }
+  }
+
+  function actualizarDeckInfo(){
+    const restantes = mazo.length;
+    deckInfo.textContent = restantes > 0
+      ? `${restantes} carta(s) restantes en el mazo`
+      : 'Mazo agotado — se reparte uno nuevo';
+  }
+
+  function mostrarMensajeTemporal(txt){ mensajeCola = txt; }
+
+  // ---------- Sacar / voltear carta ----------
+  cardEl.addEventListener('click', () => {
+    if(cartaActual !== null) return;
+    if(mazo.length === 0) barajarMazo();
+    const idx = mazo.pop();
+    cartaActual = cartasActivas[idx];
+    pintarCarta(cartaActual);
+    cartasJugadas++;
+    sfxCarta(cartaActual.tipo);
+    cardEl.classList.add('flipped');
+    cardEl.style.pointerEvents = 'none';
+    setTimeout(renderAcciones, 300);
+    actualizarDeckInfo();
+  });
+
+  function pintarCarta(carta){
+    let claseColor, etiquetaDif, shotsValor = null;
+
+    if(carta.tipo === 'comodin'){
+      claseColor = 'dif-comodin';
+      etiquetaDif = 'COMODÍN';
+      if(carta.effect && EFECTOS_CON_SHOTS.includes(carta.effect.kind)){
+        shotsValor = Math.max(1, Math.round(carta.effect.shots * MODO_MULT[modo]));
+      }
+    } else if(carta.tipo === 'regla'){
+      claseColor = 'dif-regla';
+      etiquetaDif = 'REGLA · ' + carta.rondas + (carta.rondas > 1 ? ' RONDAS' : ' RONDA');
+      shotsValor = Math.max(1, Math.round(MODO_MULT[modo]));
+    } else {
+      const info = DIF_INFO[carta.dif];
+      claseColor = 'dif-' + carta.dif;
+      etiquetaDif = info.label + (carta.tipo === 'grupal' ? ' · GRUPAL' : '');
+      shotsValor = Math.max(1, Math.round(info.shotsBase * MODO_MULT[modo]));
+    }
+
+    caraFrenteEl.className = 'cara cara-frente ' + claseColor;
+    cardCategoria.textContent = (carta.cat || 'Comodín').toUpperCase();
+    cardDificultad.textContent = etiquetaDif;
+    cardTexto.textContent = carta.txt;
+
+    if(shotsValor !== null){
+      shotsRowEl.style.display = 'flex';
+      cardShots.textContent = shotsValor;
+    } else {
+      shotsRowEl.style.display = 'none';
+    }
+    shotsRowEl.firstElementChild.textContent = carta.tipo === 'regla' ? 'Si la rompen:' : 'Si no cumple:';
+    carta._shots = shotsValor;
+  }
+
+  // ---------- Acciones según tipo de carta ----------
+  function renderAcciones(){
+    configurarTimer(cartaActual.seg || 0);
+    acciones.innerHTML = '';
+
+    if(cartaActual.tipo === 'individual'){
+      acciones.innerHTML = `
+        <button class="btn btn-teal" id="cumplioBtn">Sí lo cumplió</button>
+        <button class="btn btn-magenta" id="tomoBtn">Tomó los shots</button>`;
+      document.getElementById('cumplioBtn').onclick = () => { jugadores[turnoIdx].cumplidos++; sfx.ok(); siguienteTurno(); };
+      document.getElementById('tomoBtn').onclick = () => {
+        const jugador = jugadores[turnoIdx];
+        jugador.fallados++;
+        if(jugador.inmune){
+          jugador.inmune = false;
+          jugador.escudos++;
+          sfx.ok();
+          mostrarMensajeTemporal('🛡️ Usó su escudo: no tomó esta ronda.');
+        } else {
+          jugador.shots += cartaActual._shots;
+          sfx.shot();
+          renderMarcador();
+        }
+        siguienteTurno();
+      };
+    } else if(cartaActual.tipo === 'grupal'){
+      acciones.innerHTML = `
+        <button class="btn btn-teal" id="grupoOk">Todos lo lograron</button>
+        <button class="btn btn-magenta" id="grupoFail">Fallaron, todos toman</button>`;
+      document.getElementById('grupoOk').onclick = () => { sfx.ok(); siguienteTurno(); };
+      document.getElementById('grupoFail').onclick = () => {
+        jugadores.forEach(j => j.shots += cartaActual._shots);
+        sfx.shot();
+        renderMarcador();
+        siguienteTurno();
+      };
+    } else if(cartaActual.tipo === 'regla'){
+      acciones.innerHTML = `<button class="btn btn-magenta btn-block" id="reglaBtn">Activar regla</button>`;
+      document.getElementById('reglaBtn').onclick = () => {
+        reglasActivas.push({ txt: cartaActual.txt, turnos: cartaActual.rondas * jugadores.length, shots: cartaActual._shots });
+        renderReglas();
+        siguienteTurno();
+      };
+    } else {
+      acciones.innerHTML = `<button class="btn btn-magenta btn-block" id="comodinBtn">Aplicar y continuar</button>`;
+      document.getElementById('comodinBtn').onclick = () => resolverComodin();
+    }
+    acciones.classList.add('visible');
+  }
+
+  function resolverComodin(){
+    const eff = (cartaActual.effect) || { kind: 'none' };
+    const shots = cartaActual._shots;
+
+    switch(eff.kind){
+      case 'self':
+        jugadores[turnoIdx].shots += shots;
+        renderMarcador();
+        siguienteTurno();
+        break;
+      case 'siguiente': {
+        const ni = (turnoIdx + 1) % jugadores.length;
+        jugadores[ni].shots += shots;
+        renderMarcador();
+        siguienteTurno();
+        break;
+      }
+      case 'todos':
+        jugadores.forEach(j => j.shots += shots);
+        renderMarcador();
+        siguienteTurno();
+        break;
+      case 'todosMenosTu':
+        jugadores.forEach((j, i) => { if(i !== turnoIdx) j.shots += shots; });
+        renderMarcador();
+        siguienteTurno();
+        break;
+      case 'inmunidad':
+        jugadores[turnoIdx].inmune = true;
+        renderMarcador();
+        siguienteTurno();
+        break;
+      case 'saltar':
+        turnoIdx = (turnoIdx + 1) % jugadores.length;
+        siguienteTurno();
+        break;
+      case 'eliges':
+        abrirModalEliges(shots);
+        break;
+      default:
+        siguienteTurno();
+    }
+  }
+
+  function abrirModalEliges(shots){
+    const opciones = jugadores
+      .map((j, i) => i === turnoIdx ? '' : `<option value="${i}">${escapeHtml(j.nombre)}</option>`)
+      .join('');
+    showModal(`
+      <h3>Elige a la víctima</h3>
+      <select id="modalSelect">${opciones}</select>
+      <button class="btn btn-magenta btn-block" id="modalAplicar">Aplicar y continuar</button>
+    `);
+    document.getElementById('modalAplicar').onclick = () => {
+      const idx = parseInt(document.getElementById('modalSelect').value, 10);
+      jugadores[idx].shots += shots;
+      hideModal();
+      renderMarcador();
+      siguienteTurno();
+    };
+  }
+
+  function siguienteTurno(){
+    turnoIdx = (turnoIdx + 1) % jugadores.length;
+    avanzarReglas();
+    prepararTurno();
+  }
+
+  function renderMarcador(){
+    marcadorList.innerHTML = '';
+    jugadores.forEach(j => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${escapeHtml(j.nombre)}${j.inmune ? '<span class="escudo">🛡️ escudo</span>' : ''}</span><span class="tomas">${j.shots} 🥃</span>`;
+      marcadorList.appendChild(li);
+    });
+  }
+
+  // ---------- Terminar partida ----------
+  reiniciarBtn.addEventListener('click', () => {
+    showModal(`
+      <h3>¿Terminar la partida?</h3>
+      <p style="color:rgba(241,233,216,0.7); font-size:14px; margin-top:-8px;">Verán los premios de la noche.</p>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-outline" id="modalCancelar" style="flex:1;">Cancelar</button>
+        <button class="btn btn-magenta" id="modalConfirmar" style="flex:1;">Sí, terminar</button>
+      </div>
+    `);
+    document.getElementById('modalCancelar').onclick = hideModal;
+    document.getElementById('modalConfirmar').onclick = () => {
+      hideModal(); mostrarFinal();
+    };
+  });
+
+  function terminarPartida(){
+    jugadores = []; reglasActivas = []; turnoIdx = 0; cartaActual = null;
+    finalSection.style.display = 'none';
+    gameSection.style.display = 'none';
+    setupSection.style.display = 'block';
+    renderPlayerList();
+  }
+
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay) hideModal();
+  });
+
+  soundBtn.textContent = sonidoOn ? '🔊' : '🔇';
+  soundBtn.addEventListener('click', () => {
+    sonidoOn = !sonidoOn;
+    try { localStorage.setItem('retoshot_sonido', sonidoOn ? '1' : '0'); } catch(e){}
+    soundBtn.textContent = sonidoOn ? '🔊' : '🔇';
+    if(sonidoOn){ tono(660, 0.1, 'sine', 0.15); vibrar(20); }
+  });
+  timerBtn.addEventListener('click', () => {
+    if(!cartaActual || !cartaActual.seg) return;
+    if(timerInt){ configurarTimer(cartaActual.seg); return; }
+    iniciarTimer();
+  });
+  document.getElementById('revanchaBtn').addEventListener('click', revancha);
+  document.getElementById('nuevaBtn').addEventListener('click', terminarPartida);
+
+  renderPlayerList();
+  renderCustomList();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
